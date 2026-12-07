@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import { Logger } from '../../utils/logger.js';
 import { loadAndValidateConfig } from '../../config/loader.js';
 import fs from 'fs';
-import path from 'path';
+import { fileURLToPath } from 'url';
 
 export function registerDoctorCommand(program: Command): void {
   program
@@ -40,11 +40,11 @@ export function registerDoctorCommand(program: Command): void {
         console.log(`[✖] GitHub API: Unreachable (Network Error)`);
       }
       
-      const fontPath = path.join(process.cwd(), 'assets', 'fonts', 'Inter-Regular.ttf');
+      const fontPath = fileURLToPath(new URL('../../../assets/fonts/Inter-Regular.woff', import.meta.url));
       if (fs.existsSync(fontPath)) {
         console.log(`[✔] Satori Fonts: Local Inter font found`);
       } else {
-        console.log(`[⚠] Satori Fonts: Missing locally, will fallback to CDN`);
+        console.log(`[✖] Satori Fonts: Missing from the installed package`);
       }
 
       Logger.success('\nSystem diagnostics complete.');

@@ -56,8 +56,8 @@ export async function renderSatoriHeroSvg(options: SatoriHeroEngineOptions): Pro
       }}
     >
       {/* Background glowing orb */}
-      <div id="glow-top-left" style={{ position: 'absolute', top: '-50px', left: '-50px', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(62, 178, 253, 0.2) 0%, rgba(0,0,0,0) 70%)', zIndex: 0 }} />
-      <div id="glow-bottom-right" style={{ position: 'absolute', bottom: '-100px', right: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(0,0,0,0) 70%)', zIndex: 0 }} />
+      <div id="glow-top-left" style={{ position: 'absolute', top: '-50px', left: '-50px', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(62, 178, 253, 0.2) 0%, rgba(0,0,0,0) 70%)' }} />
+      <div id="glow-bottom-right" style={{ position: 'absolute', bottom: '-100px', right: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(0,0,0,0) 70%)' }} />
 
 
       {/* Left Column: Character Card / Avatar Showcase */}
@@ -69,7 +69,6 @@ export async function renderSatoriHeroSvg(options: SatoriHeroEngineOptions): Pro
           justifyContent: 'center',
           width: '200px',
           marginRight: '32px',
-          zIndex: 2
         }}
       >
         <div
@@ -142,7 +141,6 @@ export async function renderSatoriHeroSvg(options: SatoriHeroEngineOptions): Pro
           flexDirection: 'column',
           flex: 1,
           justifyContent: 'center',
-          zIndex: 2
         }}
       >
         <div
@@ -211,12 +209,6 @@ export async function renderSatoriHeroSvg(options: SatoriHeroEngineOptions): Pro
             <span style={{ fontSize: '10px', color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: '1px' }}>Total Stars</span>
             <span style={{ fontSize: '16px', fontWeight: 800, color: theme.colors.textPrimary }}>{heroData.stars}</span>
           </div>
-          {heroData.location ? (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '10px', color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: '1px' }}>Location</span>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: theme.colors.textSecondary }}>{heroData.location}</span>
-            </div>
-          ) : null}
         </div>
       </div>
     </div>

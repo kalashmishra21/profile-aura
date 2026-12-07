@@ -61,52 +61,20 @@ export class CoreEngine {
     let techStackSvg: string | undefined;
 
     if (config.sections.hero?.enabled !== false) {
-      try {
-        heroSvg = await renderSatoriHeroSvg({
-          config,
-          data,
-          theme: resolvedTheme,
-          seed: config.github.username
-        });
-      } catch (err: any) {
-        Logger.error(`Hero rendering failed: ${err.message}`);
-      }
+      heroSvg = await renderSatoriHeroSvg({ config, data, theme: resolvedTheme, seed: config.github.username });
     }
 
     if (config.sections.overview?.enabled !== false) {
-      try {
-        overviewSvg = await renderSatoriOverviewSvg({
-          config,
-          data,
-          theme: resolvedTheme
-        });
-      } catch (err: any) {
-        Logger.error(`Overview SVG rendering failed: ${err.message}`);
-      }
+      overviewSvg = await renderSatoriOverviewSvg({ config, data, theme: resolvedTheme });
     }
 
     if (config.sections.stats?.enabled !== false) {
-      try {
-        metricsSvg = await renderSatoriMetricsSvg({
-          config,
-          data,
-          theme: resolvedTheme
-        });
-      } catch (err: any) {
-        Logger.error(`Metrics SVG rendering failed: ${err.message}`);
-      }
+      metricsSvg = await renderSatoriMetricsSvg({ config, data, theme: resolvedTheme });
     }
 
     if (config.sections.techStack?.enabled !== false) {
-      try {
-        techStackSvg = await renderSatoriTechStackSvg({
-          config,
-          data,
-          theme: resolvedTheme
-        });
-      } catch (err: any) {
-        Logger.error(`Tech Stack SVG rendering failed: ${err.message}`);
-      }
+      techStackSvg = await renderSatoriTechStackSvg({ config, data, theme: resolvedTheme });
+      if (!techStackSvg) throw new Error('Tech stack is enabled but has no skills or languages to render');
     }
 
 

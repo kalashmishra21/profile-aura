@@ -32,7 +32,7 @@
         "preview": "node dist/cli/index.js preview",
         "clean": "rimraf dist",
         "prepublishOnly": "npm run clean && npm run build",
-        "test": "npm run build && node dist/cli/index.js build --dry-run"
+        "test": "npm run build && node --test test/*.test.mjs"
     },
     "keywords": [
         "github",

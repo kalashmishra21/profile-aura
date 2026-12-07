@@ -58,9 +58,7 @@ jobs:
       - name: Generate Profile Aura
         run: npx --yes profile-aura@latest build
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          WORKFLOW_TOKEN: \${{ secrets.WORKFLOW_TOKEN }}
-          GH_TOKEN: \${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: \${{ secrets.GH_TOKEN || github.token }}
 
       - name: Generate Snake Animation
         uses: Platane/snk/svg-only@v3
@@ -78,7 +76,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
+          git add README.md .github/assets/generated/*.svg
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update profile aura and snake graph" && git push)
 `;
         fs.writeFileSync(workflowPath, workflowContent, 'utf-8');
