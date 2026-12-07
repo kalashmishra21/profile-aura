@@ -13,7 +13,7 @@ export class BaseGitHubProvider {
   protected octokit: Octokit;
 
   constructor(auth?: string) {
-    this.octokit = auth ? new Octokit({ auth }) : new Octokit();
+    this.octokit = new Octokit({ ...(auth ? { auth } : {}), request: { timeout: 10000 } });
   }
 
   protected async fetchBaseRestUser(username: string): Promise<any> {
@@ -21,8 +21,7 @@ export class BaseGitHubProvider {
       const res = await this.octokit.rest.users.getByUsername({ username });
       return res.data || {};
     } catch (err: any) {
-      Logger.warn(`Failed to fetch REST profile for ${username}: ${err.message}`);
-      return {};
+      throw new Error(`Could not fetch GitHub profile for ${username}: ${err.message}`);
     }
   }
 
@@ -36,8 +35,7 @@ export class BaseGitHubProvider {
       });
       return repos || [];
     } catch (err: any) {
-      Logger.warn(`Failed to fetch repos for ${username}: ${err.message}`);
-      return [];
+      throw new Error(`Could not fetch repositories for ${username}: ${err.message}`);
     }
   }
 
@@ -280,7 +278,7 @@ export class BaseGitHubProvider {
   }
   protected async scrapeTotalContributions(username: string): Promise<number | undefined> {
     try {
-      const response = await fetch(`https://github.com/users/${username}/contributions`);
+      const response = await fetch(`https://github.com/users/${username}/contributions`, { signal: AbortSignal.timeout(8000) });
       if (response.ok) {
         const html = await response.text();
         const match = html.match(/(\d{1,3}(?:,\d{3})*)\s+contributions/i);

@@ -48,43 +48,16 @@ export function sanitizeSvgString(svg: string, theme?: ThemeTokens): string {
     </radialGradient>
   `;
 
-  const styleContent = `
-    <style>
-      @keyframes float-slow {
-        0%, 100% { transform: translateX(0px); opacity: 0.3; }
-        50% { transform: translateX(350px); opacity: 0.8; }
-      }
-      @keyframes float-medium {
-        0%, 100% { transform: translateX(0px); opacity: 0.3; }
-        50% { transform: translateX(-250px); opacity: 0.6; }
-      }
-      @keyframes float-fast {
-        0%, 100% { transform: translateX(0px); opacity: 0.4; }
-        50% { transform: translateX(200px); opacity: 0.3; }
-      }
-      .orb-1 { animation: float-slow 8s ease-in-out infinite; }
-      .orb-2 { animation: float-medium 12s ease-in-out infinite; }
-      .orb-3 { animation: float-fast 9s ease-in-out infinite; }
-      
-      @keyframes border-pulse {
-        0%, 100% { opacity: 0.5; }
-        50% { opacity: 1; }
-      }
-      .border-glow { animation: border-pulse 4s ease-in-out infinite; }
-    </style>
-  `;
-
   const backgroundElements = `
     <!-- Full Background -->
     <rect width="${svgWidth}" height="${svgHeight}" fill="url(#spaceBg)" rx="12" />
     
     <!-- Static Top Border Glow Line -->
-    <rect class="border-glow" x="0" y="0" width="${svgWidth}" height="2" fill="url(#borderGlow)" rx="1" />
+    <rect x="0" y="0" width="${svgWidth}" height="2" fill="url(#borderGlow)" rx="1" />
 
-    <!-- Animated Glowing Orbs -->
-    <ellipse class="orb-1" cx="20%" cy="100%" rx="350" ry="250" fill="url(#orbGlow1)" />
-    <ellipse class="orb-2" cx="80%" cy="0%" rx="400" ry="300" fill="url(#orbGlow2)" />
-    <ellipse class="orb-3" cx="50%" cy="50%" rx="250" ry="200" fill="url(#orbGlow3)" />
+    <!-- Static glows remain visible in GitHub's SVG image proxy. -->
+    <ellipse cx="20%" cy="100%" rx="350" ry="250" fill="url(#orbGlow1)" opacity="0.35" />
+    <ellipse cx="80%" cy="0%" rx="400" ry="300" fill="url(#orbGlow2)" opacity="0.3" />
 
     <!-- Floating Content Group -->
     <g>
@@ -106,10 +79,9 @@ export function sanitizeSvgString(svg: string, theme?: ThemeTokens): string {
   }
   
   // Assemble the final SVG with proper structure:
-  // <svg> → <defs> → <style> (direct child of svg) → background elements → <g> → inner content → </g> → </svg>
+  // <svg> → <defs> → background elements → <g> → inner content → </g> → </svg>
   return `${svgTag}
 ${finalDefs}
-${styleContent}
 ${backgroundElements}
 ${innerContent}
 </g>

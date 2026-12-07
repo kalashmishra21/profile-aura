@@ -2,13 +2,14 @@ import { Logger } from './logger.js';
 
 export async function fetchAvatarAsBase64(url: string): Promise<string> {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) {
       throw new Error(`Failed to fetch avatar: ${response.status} ${response.statusText}`);
     }
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.startsWith('image/')) throw new Error('Avatar URL did not return an image');
     const buffer = await response.arrayBuffer();
     const base64 = Buffer.from(buffer).toString('base64');
-    const contentType = response.headers.get('content-type') || 'image/png';
     return `data:${contentType};base64,${base64}`;
   } catch (error) {
     Logger.warn(`Failed to fetch avatar from ${url}, using fallback. Error: ${error instanceof Error ? error.message : String(error)}`);
