@@ -34,6 +34,7 @@ export async function fetchGitHubData(config: ProfileAuraConfig): Promise<Aggreg
     stats: metrics.stats,
     repositories: metrics.repositories,
     topLanguages: metrics.topLanguages,
+    contributingOrgs: metrics.contributingOrgs,
     socials: metrics.socials
   };
 
