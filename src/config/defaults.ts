@@ -9,22 +9,13 @@ export const defaultConfigValues = {
   profile: {
     name: '',
     username: '',
-    roles: [
-      'Open Source Developer',
-      'Full Stack Engineer'
-    ],
+    roles: ['Software Developer', 'Open Source Contributor'],
     bio: '',
     company: '',
     location: '',
     website: '',
     avatarUrl: '',
-    socials: {
-      email: 'mailto:your-email@example.com',
-      linkedin: 'https://linkedin.com/in/yourusername',
-      pinterest: 'https://pinterest.com/yourusername',
-      leetcode: 'https://leetcode.com/u/yourusername',
-      twitter: 'https://twitter.com/yourusername'
-    }
+    socials: {}
   },
   theme: 'black-obsidian',
   template: 'editorial-hero',

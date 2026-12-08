@@ -14,15 +14,15 @@ Profile Aura renders a hero, bio, GitHub metrics, and tech stack with React and 
 
 ## Get started
 
-In your GitHub profile repository (the repo with the same name as your username):
+Open your GitHub profile repository (the repository with the same name as your username), then run:
 
 ```bash
-npx profile-aura init
-# Edit profile-aura.config.json with your name, links, and skills.
+npx profile-aura init --username YOUR_GITHUB_USERNAME
+# Edit your name, bio, and skills in profile-aura.config.json.
 npx profile-aura build
 ```
 
-Commit the generated `README.md`, `profile-aura.config.json`, and `.github/assets/generated/`. The generated workflow can refresh your cards on a schedule. Public profiles work without a personal token; for private contribution data, set `includePrivate` to `true` and add a repository secret named `GH_TOKEN` with the required access. Never put the token in your config or commit it.
+That is it: the command creates your config and refresh workflow, and `build` writes the README and SVG cards. Review and commit those generated files once. GitHub Actions then refreshes the profile every 12 hours. Public stats need no setup or token. For private contributions, set `includePrivate` to `true` and add a `GH_TOKEN` repository secret. Keep tokens out of config files.
 
 ![Setup example](./.github/assets/readme-aura-component-2-7b5bcf82.svg)
 
@@ -30,7 +30,7 @@ Commit the generated `README.md`, `profile-aura.config.json`, and `.github/asset
 
 | Command | Purpose |
 | --- | --- |
-| `npx profile-aura init` | Create a starter config and workflow |
+| `npx profile-aura init --username <name>` | Create a profile config and refresh workflow |
 | `npx profile-aura build` | Generate cards and the README |
 | `npx profile-aura preview` | Preview cards locally |
 | `npx profile-aura themes` | Browse themes |
@@ -38,4 +38,4 @@ Commit the generated `README.md`, `profile-aura.config.json`, and `.github/asset
 
 To work on the generator itself: `npm ci && npm test`. See [CONTRIBUTING.md](CONTRIBUTING.md) for development notes. The [example config](examples/profile-aura.config.json) shows the available profile fields.
 
-MIT licensed · Made by [Kalash Mishra](https://github.com/kalashmishra21).
+MIT licensed · Made by [Kalash Mishra](https://github.com/kalashmishra21). Design inspiration: [capsule-render](https://github.com/DongKyoungPark/capsule-render), [readme-typing-svg](https://github.com/DenverCoder1/readme-typing-svg), and [lowlighter/metrics](https://github.com/lowlighter/metrics).
