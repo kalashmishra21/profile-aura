@@ -28,6 +28,7 @@ export interface ProfileMetrics {
   stats: ContributionStats;
   repositories: Repository[];
   topLanguages: LanguageStats[];
+  contributingOrgs?: string[];
   roles: string[];
   socials: SocialLinks;
 }

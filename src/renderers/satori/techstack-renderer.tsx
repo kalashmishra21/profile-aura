@@ -4,6 +4,21 @@ import { ThemeTokens } from '../../types/theme.js';
 import { ProfileAuraConfig, TechStackCategoryConfig } from '../../types/config.js';
 import { loadFont } from './fonts.js';
 import { sanitizeSvgString } from '../../utils/svg.js';
+import { siJavascript, siTypescript, siPython, siHtml5, siReact, siNextdotjs, siNodedotjs, siDjango, siTailwindcss, siGithub, siDocker, siMongodb, siPostgresql, siSupabase, siVercel, siExpress, siFastapi } from 'simple-icons';
+
+const brandIcons: Record<string, string> = {
+  javascript: siJavascript.svg, typescript: siTypescript.svg, python: siPython.svg,
+  html: siHtml5.svg, react: siReact.svg, nextjs: siNextdotjs.svg,
+  nodejs: siNodedotjs.svg, django: siDjango.svg, tailwindcss: siTailwindcss.svg,
+  github: siGithub.svg, docker: siDocker.svg, mongodb: siMongodb.svg,
+  postgresql: siPostgresql.svg, supabase: siSupabase.svg, vercel: siVercel.svg,
+  express: siExpress.svg, fastapi: siFastapi.svg
+};
+
+const iconFor = (label: string): string | undefined => {
+  const svg = brandIcons[label.toLowerCase().replace(/[^a-z0-9]/g, '')];
+  return svg ? `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg fill="white" '))}` : undefined;
+};
 
 export interface SatoriTechStackEngineOptions {
   config: ProfileAuraConfig;
@@ -71,7 +86,7 @@ export async function renderSatoriTechStackSvg(options: SatoriTechStackEngineOpt
   const Pill = ({ label, accent }: { label: string; accent: string }) => (
     <div
       style={{
-        display: 'flex',
+        display: 'flex', alignItems: 'center', gap: '7px',
         padding: `${PILL_PAD_V}px 12px`,
         backgroundColor: `${accent}18`,
         border: `1px solid ${accent}40`,
@@ -83,6 +98,7 @@ export async function renderSatoriTechStackSvg(options: SatoriTechStackEngineOpt
         whiteSpace: 'nowrap'
       }}
     >
+      {iconFor(label) && <img src={iconFor(label)} width={14} height={14} alt="" />}
       {label}
     </div>
   );
@@ -163,7 +179,7 @@ export async function renderSatoriTechStackSvg(options: SatoriTechStackEngineOpt
           marginBottom: '20px'
         }}
       >
-        // TECHNICAL ECOSYSTEM & STACK MATRIX
+        TOOLS I USE
       </div>
 
       {/* Two-column category grid */}

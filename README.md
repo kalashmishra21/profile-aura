@@ -1,5 +1,7 @@
 # Profile Aura
 
+Tech stack brand icons use [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0 1.0). They are embedded in the generated SVG at build time.
+
 <div align="center">
 
 [![Profile Aura cover](./.github/assets/readme-aura-component-0-0157de08.svg)](https://github.com/kalashmishra21/profile-aura)

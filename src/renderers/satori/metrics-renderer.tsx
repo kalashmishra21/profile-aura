@@ -133,7 +133,7 @@ export async function renderSatoriMetricsSvg(options: SatoriMetricsEngineOptions
           marginBottom: '20px'
         }}
       >
-        // DEVELOPER PERFORMANCE & METRICS DASHBOARD
+        GITHUB ACTIVITY
       </div>
 
       {/* Row 1 */}

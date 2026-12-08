@@ -58,6 +58,7 @@
         "dotenv": "^16.6.1",
         "react": "^18.2.0",
         "satori": "^0.10.14",
+        "simple-icons": "^16.40.0",
         "zod": "^3.22.4"
     },
     "devDependencies": {

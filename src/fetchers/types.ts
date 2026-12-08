@@ -43,5 +43,6 @@ export interface AggregatedProfileData {
   stats: ContributionStats;
   repositories: RepositoryData[];
   topLanguages: { name: string; count: number; color: string }[];
+  contributingOrgs?: string[];
   socials: Record<string, string | undefined>;
 }

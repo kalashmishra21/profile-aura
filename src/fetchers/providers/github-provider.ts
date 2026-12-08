@@ -16,6 +16,30 @@ export class BaseGitHubProvider {
     this.octokit = new Octokit({ ...(auth ? { auth } : {}), request: { timeout: 10000 } });
   }
 
+  protected async fetchPublicActivity(username: string): Promise<{ prs?: number; issues?: number; orgs: string[] }> {
+    const search = async (type: 'pr' | 'issue') => {
+      try {
+        return (await this.octokit.rest.search.issuesAndPullRequests({
+          q: `author:${username} type:${type}`, per_page: type === 'pr' ? 100 : 1,
+          sort: 'updated', order: 'desc'
+        })).data;
+      } catch (error: any) {
+        Logger.warn(`Public ${type} search unavailable: ${error.message}`);
+        return null;
+      }
+    };
+    const [prs, issues] = await Promise.all([search('pr'), search('issue')]);
+    const owners = [...new Set((prs?.items || []).map(item => item.repository_url.split('/')[4]))]
+      .filter(owner => owner && owner.toLowerCase() !== username.toLowerCase()).slice(0, 12);
+    const orgChecks = await Promise.all(owners.map(async owner => {
+      try {
+        await this.octokit.rest.orgs.get({ org: owner });
+        return owner;
+      } catch { return null; }
+    }));
+    return { prs: prs?.total_count, issues: issues?.total_count, orgs: orgChecks.filter((org): org is string => !!org).slice(0, 4) };
+  }
+
   protected async fetchBaseRestUser(username: string): Promise<any> {
     try {
       const res = await this.octokit.rest.users.getByUsername({ username });
@@ -302,7 +326,7 @@ export class AnonymousGitHubProvider extends BaseGitHubProvider implements GitHu
     const username = config.github.username || config.profile.username || 'octocat';
     Logger.info(`[AnonymousGitHubProvider] Fetching public metrics for @${username} (Web Scraper)...`);
 
-    const restUser = await this.fetchBaseRestUser(username);
+    const [restUser, activity] = await Promise.all([this.fetchBaseRestUser(username), this.fetchPublicActivity(username)]);
     const repos = await this.fetchBaseRepos(username, 'owner');
     const { mappedRepos, totalStars, topLanguages } = this.processRepositories(repos);
 
@@ -311,7 +335,9 @@ export class AnonymousGitHubProvider extends BaseGitHubProvider implements GitHu
 
     const stats: ContributionStats = {
       totalStars,
-      totalContributions: scrapedTotal
+      totalContributions: scrapedTotal,
+      totalPRs: activity.prs,
+      totalIssues: activity.issues
     };
 
     return {
@@ -330,6 +356,7 @@ export class AnonymousGitHubProvider extends BaseGitHubProvider implements GitHu
       stats,
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
+      contributingOrgs: activity.orgs,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };
@@ -345,7 +372,7 @@ export class AuthenticatedGitHubProvider extends BaseGitHubProvider implements G
     const username = config.github.username || config.profile.username || 'octocat';
     Logger.info(`[AuthenticatedGitHubProvider] Fetching authenticated metrics for @${username}...`);
 
-    const restUser = await this.fetchBaseRestUser(username);
+    const [restUser, activity] = await Promise.all([this.fetchBaseRestUser(username), this.fetchPublicActivity(username)]);
     const repos = await this.fetchBaseRepos(username, 'owner');
     const { mappedRepos, totalStars, topLanguages } = this.processRepositories(repos);
     const totalReposCount = mappedRepos.length;
@@ -357,8 +384,8 @@ export class AuthenticatedGitHubProvider extends BaseGitHubProvider implements G
       totalStars: gqlStarCount || totalStars,
       totalContributions: gqlStats?.totalContributions,
       totalCommits: gqlStats?.totalCommits,
-      totalPRs: gqlStats?.totalPRs,
-      totalIssues: gqlStats?.totalIssues,
+      totalPRs: activity.prs ?? gqlStats?.totalPRs,
+      totalIssues: activity.issues ?? gqlStats?.totalIssues,
       currentStreak: gqlStats?.currentStreak,
       longestStreak: gqlStats?.longestStreak,
       contributionCalendar: gqlStats?.contributionCalendar
@@ -380,6 +407,7 @@ export class AuthenticatedGitHubProvider extends BaseGitHubProvider implements G
       stats,
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
+      contributingOrgs: activity.orgs,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };
@@ -395,7 +423,7 @@ export class PrivateGitHubProvider extends BaseGitHubProvider implements GitHubP
     const username = config.github.username || config.profile.username || 'octocat';
     Logger.info(`[PrivateGitHubProvider] Fetching private & public metrics for @${username}...`);
 
-    const restUser = await this.fetchBaseRestUser(username);
+    const [restUser, activity] = await Promise.all([this.fetchBaseRestUser(username), this.fetchPublicActivity(username)]);
     // Fetch public repos explicitly to ensure we never drop to 0, then merge with authenticated repos
     const publicRepos = await this.fetchBaseRepos(username, 'owner');
     const authRepos = await this.fetchAuthenticatedRepos();
@@ -421,8 +449,8 @@ export class PrivateGitHubProvider extends BaseGitHubProvider implements GitHubP
       totalStars: gqlStarCount || totalStars,
       totalContributions: gqlStats?.totalContributions,
       totalCommits: gqlStats?.totalCommits,
-      totalPRs: gqlStats?.totalPRs,
-      totalIssues: gqlStats?.totalIssues,
+      totalPRs: gqlStats?.totalPRs ?? activity.prs,
+      totalIssues: gqlStats?.totalIssues ?? activity.issues,
       currentStreak: gqlStats?.currentStreak,
       longestStreak: gqlStats?.longestStreak,
       contributionCalendar: gqlStats?.contributionCalendar
@@ -444,6 +472,7 @@ export class PrivateGitHubProvider extends BaseGitHubProvider implements GitHubP
       stats,
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
+      contributingOrgs: activity.orgs,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };

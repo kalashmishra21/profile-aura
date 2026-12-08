@@ -70,7 +70,7 @@ export async function renderSatoriOverviewSvg(options: SatoriOverviewEngineOptio
           marginBottom: '10px'
         }}
       >
-        // EDITORIAL BIOGRAPHY & PROFILE OVERVIEW
+        ABOUT ME
       </div>
 
       <div
@@ -99,12 +99,22 @@ export async function renderSatoriOverviewSvg(options: SatoriOverviewEngineOptio
           {metadataText}
         </div>
       ) : null}
+      {(data.contributingOrgs?.length || 0) > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '18px' }}>
+          <span style={{ fontSize: '10px', color: theme.colors.accentSecondary, letterSpacing: '1.5px', marginBottom: '9px' }}>RECENT ORGANIZATION CONTRIBUTIONS</span>
+          <div style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
+            {data.contributingOrgs!.map(org => (
+              <span key={org} style={{ display: 'flex', padding: '7px 12px', fontSize: '12px', color: theme.colors.textPrimary, backgroundColor: theme.colors.cardBackground, border: `1px solid ${theme.colors.accentPrimary}66`, borderRadius: '9px' }}>{org}</span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 
   const rawSvg = await satori(element, {
     width: 800,
-    height: 160,
+    height: data.contributingOrgs?.length ? 220 : 160,
     fonts: fontConfig
   });
 
