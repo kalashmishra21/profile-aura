@@ -8,12 +8,20 @@ export function registerInitCommand(program: Command): void {
   program
     .command('init')
     .description('Initialize a new profile-aura.config.json and GitHub Actions workflow')
-    .action(() => {
+    .option('-u, --username <username>', 'GitHub username for the new profile')
+    .action((options) => {
       const configPath = path.join(process.cwd(), 'profile-aura.config.json');
       let createdConfig = false;
 
       if (!fs.existsSync(configPath)) {
-        fs.writeFileSync(configPath, JSON.stringify(defaultConfigValues, null, 2), 'utf-8');
+        const config = structuredClone(defaultConfigValues);
+        if (options.username) {
+          config.github.username = options.username;
+          config.profile.username = options.username;
+          config.profile.name = options.username;
+          config.profile.socials = { github: `https://github.com/${options.username}` };
+        }
+        fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
         Logger.info('Created profile-aura.config.json with default settings!');
         createdConfig = true;
       } else {
@@ -87,7 +95,7 @@ jobs:
       }
 
       if (createdConfig || createdWorkflow) {
-        Logger.info('Initialization complete. You can now run `npx profile-aura build`.');
+        Logger.info(`Initialization complete. ${options.username ? `Profile set to @${options.username}. ` : ''}Edit profile-aura.config.json, then run npx profile-aura build.`);
       }
     });
 }
