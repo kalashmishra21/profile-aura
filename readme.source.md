@@ -1,3 +1,7 @@
+# Profile Aura
+
+**Create a GitHub profile README that looks like a portfolio and updates itself.** Profile Aura is a CLI for developers who want a custom hero, real GitHub activity, open source contributions, and a tech stack without designing SVGs by hand.
+
 <div align="center">
 
 ```aura width=860 height=220 link="https://github.com/kalashmishra21/profile-aura"
@@ -85,15 +89,25 @@
 
 </div>
 
-<br/>
+## See the output
 
-Generate incredibly beautiful, animated, and dynamic GitHub profiles using Vercel Satori. **Profile Aura** replaces standard markdown lists and static images with pixel-perfect SVG widgets engineered for aesthetic excellence.
+This is a real profile generated with Profile Aura. [Open the live profile](https://github.com/kalashmishra21) to see all its cards and linked pull requests.
 
-GitHub strips all JS and CSS from README files, but `profile-aura` bypasses this by rendering everything into static SVG images using React JSX at build time!
+<div align="center">
 
----
+[![Generated profile hero](https://raw.githubusercontent.com/kalashmishra21/kalashmishra21/main/.github/assets/generated/hero.svg)](https://github.com/kalashmishra21)
 
-### Features
+[![Generated GitHub activity card](https://raw.githubusercontent.com/kalashmishra21/kalashmishra21/main/.github/assets/generated/metrics.svg)](https://github.com/kalashmishra21)
+
+</div>
+
+## What you get
+
+- **A profile with personality:** a hero, short bio, tech stack, and themeable SVG cards.
+- **Real GitHub activity:** public PRs, issues, repositories, and stars; missing data is not invented.
+- **Open source links:** organization PR counts and direct links to contributions on the latest GitHub source.
+- **A README that works on GitHub:** static SVGs render without scripts, a hosted service, or a browser extension.
+- **Automatic refresh:** the generated GitHub Action updates your profile every 12 hours.
 
 <div align="center">
 
@@ -140,11 +154,17 @@ GitHub strips all JS and CSS from README files, but `profile-aura` bypasses this
 
 </div>
 
----
+## Quick start
 
-### Quick Start (3 Steps)
+You need Node.js 18+ and a public GitHub **profile repository** named `YOUR_GITHUB_USERNAME/YOUR_GITHUB_USERNAME`. Open a terminal in that repository:
 
-Run one command in your repository. It configures the GitHub Actions workflow, generates your config file, and audits your `.gitignore`.
+```bash
+npx profile-aura init --username YOUR_GITHUB_USERNAME
+# Edit profile-aura.config.json with your name, bio, and skills.
+npx profile-aura build
+```
+
+Check the generated `README.md` and SVGs, then commit `README.md`, `profile-aura.config.json`, `.github/workflows/profile-aura.yml`, and `.github/assets/generated/` to your profile repository. The workflow will keep them fresh after you push.
 
 <div align="center">
 
@@ -187,57 +207,18 @@ Run one command in your repository. It configures the GitHub Actions workflow, g
 
 </div>
 
-### 🔑 Setting Up Your GitHub Token
+> Public data needs no personal access token. To include private data, set `github.includePrivate` to `true` and add a `GH_TOKEN` Actions secret; never put a token in your config. The live example uses the latest GitHub source, which may be ahead of the npm release.
 
-To fetch your live GitHub statistics, `profile-aura` requires a Personal Access Token. 
-> [!NOTE]
-> **If you want to show your private contributions and private repositories then add a token, otherwise there is no need for a token.**
+## Commands
 
-1. Go to **[GitHub Developer Settings](https://github.com/settings/tokens)**.
-2. Click **Generate new token (classic)**.
-3. Check the following scopes:
-   - `repo` (Required to fetch your repository stats)
-   - `workflow` (Required to allow the GitHub Action to push the updated README to your repo)
-   - `read:user` or `user` (Required to fetch your profile metadata and contributions)
-4. Copy the token and add it as a repository secret named `GH_TOKEN` in your profile repository (`Settings > Secrets and variables > Actions`).
+| Command | Purpose |
+| --- | --- |
+| `npx profile-aura init --username <name>` | Create the config and refresh workflow |
+| `npx profile-aura build` | Generate the profile README and SVG cards |
+| `npx profile-aura preview` | Open the generated README locally |
+| `npx profile-aura themes` | Browse available themes |
+| `npx profile-aura doctor` | Check config and connectivity |
 
----
+To develop the generator, run `npm ci && npm test`. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [example config](examples/profile-aura.config.json).
 
-### CLI Commands
-| Command | Description |
-|---------|-------------|
-| `npx profile-aura init` | Scaffold workflow and configuration files |
-| `npx profile-aura build` | Render SVGs and generate README.md locally |
-| `npx profile-aura themes` | List all available built-in design themes |
-| `npx profile-aura preview` | Open a local live preview of your generated SVGs |
-| `npx profile-aura doctor` | Run diagnostics to verify your GitHub token and setup |
-| `npx profile-aura studio` | *(Coming Soon)* Launch the visual studio for customizing themes |
-| `npx profile-aura ai` | *(Coming Soon)* Generate a unique bio/layout using AI |
-
-<br/>
-
-### 🤝 Contributing & Future Features
-
-We are actively building the future of GitHub profile generation! The `studio` (Visual Editor) and `ai` (AI Layout Generator) commands are currently in development. 
-
-If you want to contribute to `profile-aura`, we would love your help! You can contribute by:
-- Helping us implement the upcoming `studio` and `ai` features.
-- Adding new SVG templates and Satori designs.
-- Reporting bugs or fixing existing issues.
-
-Feel free to open an issue or submit a pull request!
-
----
-
-<br/>
-
-### Why Profile Aura?
-`profile-aura` doesn't just generate flat SVGs. It uses advanced Satori rendering coupled with raw SVG injections:
-- **Radial Gradients**: Deep space backgrounds (`<radialGradient>`)
-- **Glassmorphism**: Semi-transparent backgrounds (`rgba(0,0,0,0.4)`) with backdrop shadows (`<feDropShadow>`).
-- **Glows**: Intense neon filters.
-- **Animations**: Injected CSS `@keyframes` floating elements that bypass GitHub's Camo sanitizer.
-
-<div align="center">
-Made with ❤️ by Kalash Mishra
-</div>
+Tech stack brand icons use [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0 1.0). Profile Aura is [MIT licensed](LICENSE) and made by [Kalash Mishra](https://github.com/kalashmishra21). Design inspiration: [capsule-render](https://github.com/DongKyoungPark/capsule-render), [readme-typing-svg](https://github.com/DenverCoder1/readme-typing-svg), and [lowlighter/metrics](https://github.com/lowlighter/metrics).
