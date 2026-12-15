@@ -4,6 +4,7 @@ import { ProfileAuraConfig } from '../../types/config.js';
 import { CacheService } from '../../services/cache.js';
 import { Logger } from '../../utils/logger.js';
 import { getLanguageColor } from '../../utils/language-colors.js';
+import { OrganizationContribution } from '../../types/github.js';
 
 export interface GitHubProvider {
   fetchMetrics(config: ProfileAuraConfig): Promise<ProfileMetrics>;
@@ -16,12 +17,15 @@ export class BaseGitHubProvider {
     this.octokit = new Octokit({ ...(auth ? { auth } : {}), request: { timeout: 10000 } });
   }
 
-  protected async fetchPublicActivity(username: string): Promise<{ prs?: number; issues?: number; orgs: string[] }> {
-    const search = async (type: 'pr' | 'issue') => {
+  protected async fetchPublicActivity(username: string): Promise<{
+    prs?: number; issues?: number; orgs: string[];
+    organizations: OrganizationContribution[]; complete: boolean;
+  }> {
+    const search = async (type: 'pr' | 'issue', page = 1) => {
       try {
         return (await this.octokit.rest.search.issuesAndPullRequests({
           q: `author:${username} type:${type}`, per_page: type === 'pr' ? 100 : 1,
-          sort: 'updated', order: 'desc'
+          sort: 'updated', order: 'desc', page
         })).data;
       } catch (error: any) {
         Logger.warn(`Public ${type} search unavailable: ${error.message}`);
@@ -29,15 +33,62 @@ export class BaseGitHubProvider {
       }
     };
     const [prs, issues] = await Promise.all([search('pr'), search('issue')]);
-    const owners = [...new Set((prs?.items || []).map(item => item.repository_url.split('/')[4]))]
-      .filter(owner => owner && owner.toLowerCase() !== username.toLowerCase()).slice(0, 12);
-    const orgChecks = await Promise.all(owners.map(async owner => {
-      try {
-        await this.octokit.rest.orgs.get({ org: owner });
-        return owner;
-      } catch { return null; }
-    }));
-    return { prs: prs?.total_count, issues: issues?.total_count, orgs: orgChecks.filter((org): org is string => !!org).slice(0, 4) };
+    const items = [...(prs?.items || [])];
+    let complete = !!prs && !prs.incomplete_results && prs.total_count <= 1000;
+    const pages = Math.ceil(Math.min(prs?.total_count || 0, 1000) / 100);
+    for (let page = 2; page <= pages; page++) {
+      const next = await search('pr', page);
+      if (!next) { complete = false; break; }
+      if (next.incomplete_results) complete = false;
+      items.push(...next.items);
+    }
+    if (prs && items.length < Math.min(prs.total_count, 1000)) complete = false;
+
+    const groups = new Map<string, OrganizationContribution>();
+    const seen = new Set<string>();
+    for (const item of items) {
+      const match = item.repository_url.match(/\/repos\/([^/]+)\/([^/]+)$/);
+      if (!match || match[1].toLowerCase() === username.toLowerCase()) continue;
+      const [owner, repo] = match.slice(1);
+      const url = `https://github.com/${owner}/${repo}/pull/${item.number}`;
+      if (seen.has(url.toLowerCase())) continue;
+      seen.add(url.toLowerCase());
+      const key = owner.toLowerCase();
+      let group = groups.get(key);
+      if (!group) {
+        group = {
+          login: owner, pullRequestCount: 0,
+          searchUrl: `https://github.com/search?q=${encodeURIComponent(`is:pr author:${username} org:${owner}`)}&type=pullrequests`,
+          recentPullRequests: []
+        };
+        groups.set(key, group);
+      }
+      group.pullRequestCount++;
+      if (group.recentPullRequests.length < 3) {
+        group.recentPullRequests.push({ number: item.number, url, repository: repo });
+      }
+    }
+
+    const organizations: OrganizationContribution[] = [];
+    const candidates = [...groups.values()].sort((a, b) => b.pullRequestCount - a.pullRequestCount);
+    // Keep a small concurrency limit so profiles with many PRs do not exhaust the REST API.
+    for (let index = 0; index < candidates.length; index += 5) {
+      const verified = await Promise.all(candidates.slice(index, index + 5).map(async group => {
+        try {
+          await this.octokit.rest.orgs.get({ org: group.login });
+          return group;
+        } catch (error: any) {
+          if (error.status !== 404) {
+            complete = false;
+            Logger.warn(`Could not verify organization ${group.login}: ${error.message}`);
+          }
+          return null;
+        }
+      }));
+      organizations.push(...verified.filter((group): group is OrganizationContribution => !!group));
+    }
+    return { prs: prs?.total_count, issues: issues?.total_count,
+      orgs: organizations.slice(0, 4).map(group => group.login), organizations, complete };
   }
 
   protected async fetchBaseRestUser(username: string): Promise<any> {
@@ -357,6 +408,8 @@ export class AnonymousGitHubProvider extends BaseGitHubProvider implements GitHu
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
       contributingOrgs: activity.orgs,
+      organizationContributions: activity.organizations,
+      organizationContributionsComplete: activity.complete,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };
@@ -408,6 +461,8 @@ export class AuthenticatedGitHubProvider extends BaseGitHubProvider implements G
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
       contributingOrgs: activity.orgs,
+      organizationContributions: activity.organizations,
+      organizationContributionsComplete: activity.complete,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };
@@ -473,6 +528,8 @@ export class PrivateGitHubProvider extends BaseGitHubProvider implements GitHubP
       repositories: mappedRepos.slice(0, 6),
       topLanguages: topLanguages.slice(0, 6),
       contributingOrgs: activity.orgs,
+      organizationContributions: activity.organizations,
+      organizationContributionsComplete: activity.complete,
       roles: config.profile.roles || ['Software Engineer', 'Open Source Developer'],
       socials: (config.profile.socials as Record<string, string | undefined>) || {}
     };

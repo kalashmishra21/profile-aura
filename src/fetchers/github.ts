@@ -7,7 +7,7 @@ import { Logger } from '../utils/logger.js';
 export async function fetchGitHubData(config: ProfileAuraConfig): Promise<AggregatedProfileData> {
   const username = config.github.username || config.profile.username || 'octocat';
 
-  const cacheKey = `github-profile:${username}`;
+  const cacheKey = `github-profile:org-links-v1:${username}`;
   
   const cachedData = CacheService.get<AggregatedProfileData>(cacheKey);
   if (cachedData) {
@@ -35,6 +35,8 @@ export async function fetchGitHubData(config: ProfileAuraConfig): Promise<Aggreg
     repositories: metrics.repositories,
     topLanguages: metrics.topLanguages,
     contributingOrgs: metrics.contributingOrgs,
+    organizationContributions: metrics.organizationContributions,
+    organizationContributionsComplete: metrics.organizationContributionsComplete,
     socials: metrics.socials
   };
 

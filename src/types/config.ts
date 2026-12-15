@@ -25,6 +25,7 @@ export interface SectionConfig {
 export interface SectionsConfig {
   hero: SectionConfig & { style?: 'magazine' | 'compact' | 'split' };
   overview: SectionConfig;
+  organizations: SectionConfig;
 
   graph: SectionConfig;
   stats: SectionConfig & { show: string[] };

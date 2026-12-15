@@ -27,6 +27,24 @@ export async function renderReadme(context: RenderContext): Promise<RenderResult
     );
   }
 
+  const organizations = context.data.organizationContributions || [];
+  if (sections.organizations?.enabled !== false && organizations.length) {
+    const rows = organizations.map(org => {
+      const latest = org.recentPullRequests[0];
+      const example = latest ? ` · [${latest.repository} #${latest.number}](${latest.url})` : '';
+      return `| [${org.login}](https://github.com/${org.login}) | ${org.pullRequestCount} | [View all PRs](${org.searchUrl})${example} |`;
+    });
+    markdownParts.push([
+      '### Open source contributions',
+      '',
+      '| Organization | Public PRs | Contributions |',
+      '| --- | ---: | --- |',
+      ...rows,
+      ...(context.data.organizationContributionsComplete === false ?
+        ['', '_Showing verified PRs found by GitHub search; some older contributions may be missing._'] : [])
+    ].join('\n'));
+  }
+
 
   // ── 4. METRICS SVG ───────────────────────────────────────────────────────
   //    Real data only (no estimations, Unavailable for unauthenticated stats)
