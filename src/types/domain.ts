@@ -1,4 +1,4 @@
-import { ContributionStats, RepositoryData, SocialLinks } from './github.js';
+import { ContributionStats, RepositoryData, SocialLinks, OrganizationContribution } from './github.js';
 
 export interface GitHubUser {
   name: string;
@@ -29,6 +29,8 @@ export interface ProfileMetrics {
   repositories: Repository[];
   topLanguages: LanguageStats[];
   contributingOrgs?: string[];
+  organizationContributions?: OrganizationContribution[];
+  organizationContributionsComplete?: boolean;
   roles: string[];
   socials: SocialLinks;
 }

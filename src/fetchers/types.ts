@@ -1,4 +1,4 @@
-import { SocialLinks } from '../types/github.js';
+import { SocialLinks, OrganizationContribution } from '../types/github.js';
 
 export interface RepositoryData {
   name: string;
@@ -44,5 +44,7 @@ export interface AggregatedProfileData {
   repositories: RepositoryData[];
   topLanguages: { name: string; count: number; color: string }[];
   contributingOrgs?: string[];
+  organizationContributions?: OrganizationContribution[];
+  organizationContributionsComplete?: boolean;
   socials: Record<string, string | undefined>;
 }

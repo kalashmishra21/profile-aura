@@ -38,6 +38,13 @@ export interface LanguageMetric {
   color: string;
 }
 
+export interface OrganizationContribution {
+  login: string;
+  pullRequestCount: number;
+  searchUrl: string;
+  recentPullRequests: { number: number; url: string; repository: string }[];
+}
+
 export interface AggregatedProfileData {
   name: string;
   username: string;
@@ -54,5 +61,7 @@ export interface AggregatedProfileData {
   repositories: RepositoryData[];
   topLanguages: LanguageMetric[];
   contributingOrgs?: string[];
+  organizationContributions?: OrganizationContribution[];
+  organizationContributionsComplete?: boolean;
   socials: SocialLinks;
 }
