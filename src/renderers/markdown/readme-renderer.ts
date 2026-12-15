@@ -1,6 +1,7 @@
 import { RenderContext, RenderResult } from '../../plugins/contract.js';
 import { WidgetRegistry } from '../../widgets/registry.js';
 import { Logger } from '../../utils/logger.js';
+import { organizationCardFilename, validOrganizationLogin } from '../satori/organization-card-renderer.js';
 
 export async function renderReadme(context: RenderContext): Promise<RenderResult> {
   Logger.info(`Rendering SVG-First Portfolio with theme '${context.theme.id}'...`);
@@ -27,19 +28,29 @@ export async function renderReadme(context: RenderContext): Promise<RenderResult
     );
   }
 
-  const organizations = context.data.organizationContributions || [];
+  const organizations = (context.data.organizationContributions || [])
+    .filter(org => validOrganizationLogin(org.login));
   if (sections.organizations?.enabled !== false && organizations.length) {
-    const rows = organizations.map(org => {
-      const latest = org.recentPullRequests[0];
-      const example = latest ? ` · [${latest.repository} #${latest.number}](${latest.url})` : '';
-      return `| [${org.login}](https://github.com/${org.login}) | ${org.pullRequestCount} | [View all PRs](${org.searchUrl})${example} |`;
+    const cards = organizations.map((org, index) => {
+      const searchUrl = `https://github.com/search?q=${encodeURIComponent(`is:pr author:${context.data.username} org:${org.login}`)}&amp;type=pullrequests`;
+      const card = `<a href="${searchUrl}"><img src="${assetsDir}/${organizationCardFilename(org.login)}" width="48%" alt="${org.login}: ${org.pullRequestCount} public PRs; view authored PRs" /></a>`;
+      return card + (index % 2 === 1 ? '<br />' : '');
+    });
+    const directLinks = organizations.flatMap(org => {
+      const pr = org.recentPullRequests[0];
+      return pr && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/i.test(pr.url)
+        ? [`[${org.login} #${pr.number}](${pr.url})`] : [];
     });
     markdownParts.push([
-      '### Open source contributions',
+      '### Open source, in action',
       '',
-      '| Organization | Public PRs | Contributions |',
-      '| --- | ---: | --- |',
-      ...rows,
+      `Public pull requests authored by [@${context.data.username}](https://github.com/${context.data.username}). Select a card to browse the PRs in that organization.`,
+      '',
+      '<div align="center">',
+      ...cards,
+      '</div>',
+      '',
+      `Recent PRs: ${directLinks.join(' · ')}`,
       ...(context.data.organizationContributionsComplete === false ?
         ['', '_Showing verified PRs found by GitHub search; some older contributions may be missing._'] : [])
     ].join('\n'));

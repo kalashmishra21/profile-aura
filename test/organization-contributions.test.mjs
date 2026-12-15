@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BaseGitHubProvider } from '../dist/fetchers/providers/github-provider.js';
 import { renderReadme } from '../dist/renderers/markdown/readme-renderer.js';
+import { renderOrganizationCardSvg } from '../dist/renderers/satori/organization-card-renderer.js';
+import { ThemeRegistry } from '../dist/themes/registry.js';
 
 test('finds organizations beyond the first search page and links to authored PRs', async () => {
   const author = 'example';
@@ -45,8 +47,14 @@ test('finds organizations beyond the first search page and links to authored PRs
     data: { username: author, organizationContributions: activity.organizations,
       organizationContributionsComplete: activity.complete }, theme: { id: 'test' }
   })).markdownContent;
-  assert.match(readme, /community-org.*4.*View all PRs/);
-  assert.match(readme, /github\.com\/search\?q=is%3Apr%20author%3Aexample%20org%3Acommunity-org&type=pullrequests/);
+  assert.match(readme, /organization-community-org\.svg/);
+  assert.match(readme, /community-org: 4 public PRs/);
+  assert.match(readme, /github\.com\/search\?q=is%3Apr%20author%3Aexample%20org%3Acommunity-org&amp;type=pullrequests/);
   assert.match(readme, /another-org\/project\/pull\/7/);
-  assert.doesNotMatch(readme, /sample-user.*View all PRs/);
+  assert.doesNotMatch(readme, /organization-sample-user\.svg/);
+  assert.doesNotMatch(readme, /\| Organization \|/);
+
+  const svg = await renderOrganizationCardSvg(activity.organizations[0], ThemeRegistry.getTheme('black-obsidian'), 0);
+  assert.match(svg, /^<svg width="390" height="140"/);
+  assert.match(svg, /<\/svg>$/);
 });
