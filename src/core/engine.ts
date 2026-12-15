@@ -9,6 +9,7 @@ import { renderSatoriHeroSvg } from '../renderers/satori/hero-renderer.js';
 import { renderSatoriOverviewSvg } from '../renderers/satori/overview-renderer.js';
 import { renderSatoriMetricsSvg } from '../renderers/satori/metrics-renderer.js';
 import { renderSatoriTechStackSvg } from '../renderers/satori/techstack-renderer.js';
+import { renderOrganizationCardSvg, organizationCardFilename, validOrganizationLogin } from '../renderers/satori/organization-card-renderer.js';
 import { renderReadme } from '../renderers/markdown/readme-renderer.js';
 import { createExecutionContext } from './context.js';
 import { PluginRegistry } from '../plugins/registry.js';
@@ -59,6 +60,7 @@ export class CoreEngine {
     let overviewSvg: string | undefined;
     let metricsSvg: string | undefined;
     let techStackSvg: string | undefined;
+    let organizationCards: { filename: string; svg: string }[] = [];
 
     if (config.sections.hero?.enabled !== false) {
       heroSvg = await renderSatoriHeroSvg({ config, data, theme: resolvedTheme, seed: config.github.username });
@@ -75,6 +77,15 @@ export class CoreEngine {
     if (config.sections.techStack?.enabled !== false) {
       techStackSvg = await renderSatoriTechStackSvg({ config, data, theme: resolvedTheme });
       if (!techStackSvg) throw new Error('Tech stack is enabled but has no skills or languages to render');
+    }
+
+    if (config.sections.organizations?.enabled !== false) {
+      organizationCards = await Promise.all((data.organizationContributions || [])
+        .filter(org => validOrganizationLogin(org.login))
+        .map(async (org, index) => ({
+          filename: organizationCardFilename(org.login),
+          svg: await renderOrganizationCardSvg(org, resolvedTheme, index)
+        })));
     }
 
 
@@ -122,6 +133,11 @@ export class CoreEngine {
       writeTextFile(techFilePath, techStackSvg);
       Logger.success(`Wrote Satori Tech Stack SVG to ${techFilePath}`);
     }
+
+    for (const card of organizationCards) {
+      writeTextFile(path.join(assetsDir, card.filename), card.svg);
+    }
+    if (organizationCards.length) Logger.success(`Wrote ${organizationCards.length} organization cards to ${assetsDir}`);
 
 
     // Write README.md
